@@ -13,4 +13,5 @@ for %%F in ("QtServiceTest.exe") do (
 		depend= "" ^
 		start= auto
 	sc description "QtService Test" "Qt5 and Qt6 Windows and Linux service example"
+	sc failure "QtService Test" reset= 60 actions= restart/5000
 )
