@@ -1,0 +1,18 @@
+#
+# Please move me in /etc/systemd/system folder
+#
+
+[Unit]
+After=network.target
+Description=QtServiceTest
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/opt/QtServiceTest/QtServiceTest --AsService
+Restart=always
+RestartSec=10
+Type=forking
+WorkingDirectory=/opt/QtServiceTest
+
+[Install]
+WantedBy=multi-user.target
