@@ -1,9 +1,9 @@
 #include "qcmainclass.h"
 
-QCMainClass::QCMainClass(bool RunAsConsole) {
+QCMainClass::QCMainClass(QObject *parent, bool RunAsConsole) {
     this->RunAsConsole= RunAsConsole;
     if (RunAsConsole) {
-        QCKeyboard *Keyboard= new QCKeyboard(nullptr);
+        QCKeyboard *Keyboard= new QCKeyboard(parent);
         connect(Keyboard, SIGNAL(OnData(QString)), this, SLOT(OnData(QString)));
     }
     connect(&Timer, SIGNAL(timeout()), this, SLOT(TimerTimeout()));

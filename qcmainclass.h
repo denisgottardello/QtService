@@ -13,7 +13,7 @@ class QCMainClass : public QObject
     Q_OBJECT
 
 public:
-    QCMainClass(bool RunAsConsole= false);
+    QCMainClass(QObject *parent, bool RunAsConsole);
     ~QCMainClass();
 
 private slots:

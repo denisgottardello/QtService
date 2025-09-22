@@ -39,12 +39,12 @@ int main(int argc, char *argv[]) {
             QTranslator Translator, Translator2;
             if (Translator.load("QtServiceTest_"+ QLocale::system().name(), ":/Translations")) CoreApplication.installTranslator(&Translator);
             if (Translator2.load("qt_"+ QLocale::system().name(), ":/Translations")) CoreApplication.installTranslator(&Translator2);
-            QCMainClass MainClass(RunAsConsole);
+            QCMainClass MainClass(&CoreApplication, RunAsConsole);
             Q_UNUSED(MainClass);
             qDebug() << "QtService Test in console mode";
             return CoreApplication.exec();
         } else {
-            QtService4Win Service4Win(argc, argv, "QtService Test");
+            QtService4Win Service4Win("QtService Test");
             return Service4Win.run();
         }
     #endif
@@ -74,7 +74,7 @@ int main(int argc, char *argv[]) {
         QTranslator Translator, Translator2;
         if (Translator.load("QtServiceTest_"+ QLocale::system().name(), ":/Translations")) CoreApplication.installTranslator(&Translator);
         if (Translator2.load("qt_"+ QLocale::system().name(), ":/Translations")) CoreApplication.installTranslator(&Translator2);
-        QCMainClass MainClass(!RunAsService);
+        QCMainClass MainClass(&CoreApplication, !RunAsService);
         Q_UNUSED(MainClass);
         if (RunAsService) qDebug() << "QtServiceTest in daemon mode";
         else {

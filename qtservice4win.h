@@ -11,7 +11,7 @@ class QtService4Win : public QObject
     Q_OBJECT
 
 public:
-    QtService4Win(int argc, char *argv[], QString Description);
+    QtService4Win(QString Description);
     void run();
 
 private:

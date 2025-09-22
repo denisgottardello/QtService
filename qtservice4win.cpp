@@ -1,8 +1,6 @@
 #include "qtservice4win.h"
 
 QCMainClass *pQCMainClass= nullptr;
-static char **Argv= nullptr;
-static int Argc= 0;
 static LPWSTR ServiceName= nullptr;
 static SERVICE_STATUS ServiceStatus= {};
 static SERVICE_STATUS_HANDLE StatusHandle= nullptr;
@@ -44,15 +42,13 @@ void WINAPI ServiceMain(DWORD argc, LPWSTR *argv) {
         std::vector<char*> argv;
         for (std::string &Temp : VArgs) argv.push_back(const_cast<char*>(Temp.c_str()));
         int argc= static_cast<int>(argv.size());
-        QCoreApplication app(argc, argv.data());
-        pQCMainClass= new QCMainClass();
-        app.exec();
+        QCoreApplication CoreApplication(argc, argv.data());
+        pQCMainClass= new QCMainClass(&CoreApplication, false);
+        CoreApplication.exec();
     }
 }
 
-QtService4Win::QtService4Win(int argc, char *argv[], QString Description) {
-    Argc= argc;
-    Argv= argv;
+QtService4Win::QtService4Win(QString Description) {
     QDir::setCurrent(QCoreApplication::applicationDirPath());
     std::wstring Temp= Description.toStdWString();
     ServiceName= const_cast<LPWSTR>(Temp.c_str());
