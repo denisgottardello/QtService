@@ -1,14 +1,15 @@
 #include "QTranslator"
-#ifdef __linux__
+#if defined(Q_OS_LINUX) || defined(Q_OS_MACOS)
     #include "signal.h"
     #include "sys/stat.h"
     #include "qcmainclass.h"
-    #include <QCoreApplication>
+    #include "QCoreApplication"
+    #include "unistd.h"
 #else
     #include "qtservice4win.h"
 #endif
 
-#ifdef __linux__
+#if defined(Q_OS_LINUX) || defined(Q_OS_MACOS)
     void SignalHandles(int Value) {
         if (Value== SIGSTOP) {
             qDebug() << ("QtServiceTest: stopping daemon SIGSTOP\n");
@@ -24,7 +25,7 @@
 #endif
 
 int main(int argc, char *argv[]) {
-    #ifdef Q_OS_WIN
+    #if Q_OS_WIN
         bool RunAsConsole= false;
         QFileInfo FileInfo(argv[0]);
         QDir::setCurrent(FileInfo.absoluteDir().absolutePath());
@@ -48,7 +49,7 @@ int main(int argc, char *argv[]) {
             return Service4Win.run();
         }
     #endif
-    #ifdef Q_OS_LINUX
+    #if defined(Q_OS_LINUX) || defined(Q_OS_MACOS)
         bool RunAsService= false;
         for (int count= 0; count< argc; count++) {
             if (QString(argv[count]).compare("--AsService")== 0) {
@@ -59,14 +60,18 @@ int main(int argc, char *argv[]) {
         if (RunAsService) {
             if (argc> 0) {
                 if (QDir::setCurrent(QFileInfo(argv[0]).absoluteDir().path())) {
-                    pid_t pid= fork();
-                    if (pid< 0) exit(EXIT_FAILURE);
-                    if (pid> 0) exit(EXIT_SUCCESS);
-                    if (setsid()< 0) exit(EXIT_FAILURE);
+                    #if defined(Q_OS_LINUX)
+                        pid_t pid= fork();
+                        if (pid< 0) exit(EXIT_FAILURE);
+                        if (pid> 0) exit(EXIT_SUCCESS);
+                        if (setsid()< 0) exit(EXIT_FAILURE);
+                    #endif
                     signal(SIGSTOP, SignalHandles);
                     signal(SIGTERM, SignalHandles);
                     signal(SIGUSR1, SignalHandles);
-                    umask(0);
+                    #if defined(Q_OS_LINUX)
+                        umask(0);
+                    #endif
                 } else return 0;
             } else return 0;
         }
